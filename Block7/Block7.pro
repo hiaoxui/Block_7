@@ -23,6 +23,7 @@ SOURCES += main.cpp \
     account_manager.cpp \
     createdialog.cpp \
     deletedialog.cpp \
+    expertai.cpp \
     ai.cpp \
     settingsdialog.cpp \
     neuron.cpp
@@ -39,6 +40,7 @@ HEADERS  += \
     deletedialog.h \
     createdialog.h \
     account.h \
+    expertai.h \
     ai.h \
     settingsdialog.h \
     neuron.h

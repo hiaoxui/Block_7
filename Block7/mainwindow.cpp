@@ -532,9 +532,9 @@ void MainWindow::getAI()
 
 void MainWindow::GetSettings()
 {
-    settingsDialog = new SettingsDialog;
-    connect(settingsDialog, SIGNAL(saveSetting(QString,int)),
-            this, SLOT(recvSetting(QString,int)));
+    auto *settingsDialog = new SettingsDialog(BackName, AI_Mode, this);
+    settingsDialog->setAttribute(Qt::WA_DeleteOnClose);
+    connect(settingsDialog, &SettingsDialog::saveSetting, this, &MainWindow::recvSetting);
     settingsDialog->show();
 }
 

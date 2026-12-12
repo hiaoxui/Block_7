@@ -55,6 +55,11 @@
      <string>Hell</string>
     </property>
    </item>
+   <item>
+    <property name="text">
+     <string>Expert</string>
+    </property>
+   </item>
   </widget>
   <widget class="QComboBox" name="Select_Back_Combo">
    <property name="geometry">
@@ -163,22 +168,6 @@
  </widget>
  <resources/>
  <connections>
-  <connection>
-   <sender>OK_Button</sender>
-   <signal>clicked()</signal>
-   <receiver>SettingsDialog</receiver>
-   <slot>close()</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>92</x>
-     <y>290</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>189</x>
-     <y>243</y>
-    </hint>
-   </hints>
-  </connection>
   <connection>
    <sender>Cancel_Button</sender>
    <signal>clicked()</signal>

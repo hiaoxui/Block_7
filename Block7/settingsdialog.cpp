@@ -1,11 +1,14 @@
 #include "settingsdialog.h"
 #include "ui_settingsdialog.h"
 
-SettingsDialog::SettingsDialog(QWidget *parent) :
+SettingsDialog::SettingsDialog(const QString &backName, int rank, QWidget *parent) :
     QDialog(parent),
     ui(new Ui::SettingsDialog)
 {
     ui->setupUi(this);
+    ui->Select_AI_Combo->setCurrentIndex(rank);
+    const QString back = backName.section('/', -1).chopped(4);
+    ui->Select_Back_Combo->setCurrentIndex(ui->Select_Back_Combo->findText(back));
 }
 
 SettingsDialog::~SettingsDialog()
@@ -13,24 +16,10 @@ SettingsDialog::~SettingsDialog()
     delete ui;
 }
 
-void SettingsDialog::on_Select_Back_Combo_activated(const QString &arg1)
-{
-    BackName = ":/back/" + arg1 + ".png";
-}
-
-void SettingsDialog::on_Select_AI_Combo_activated(const QString &arg1)
-{
-    if(arg1 == "Simple")
-        Rank = 0;
-    else if(arg1 == "Middle")
-        Rank = 1;
-    else if(arg1 == "Hard")
-        Rank = 2;
-    else
-        Rank = 3;
-}
-
 void SettingsDialog::on_OK_Button_clicked()
 {
-    emit saveSetting(BackName, Rank);
+    const auto backName = ui->Select_Back_Combo->currentText();
+    emit saveSetting(backName.isEmpty() ? QString() : ":/back/" + backName + ".png",
+                     ui->Select_AI_Combo->currentIndex());
+    accept();
 }

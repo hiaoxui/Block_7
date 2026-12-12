@@ -1,5 +1,21 @@
 #include "gametable.h"
 
+#include <algorithm>
+
+#include "ai.h"
+
+namespace {
+
+block7::CardSet cardsIn(const vector<CardForCopy> &cards)
+{
+    block7::CardSet result = 0;
+    for (const auto &card : cards)
+        result |= block7::cardBit(card.getNum());
+    return result;
+}
+
+} // namespace
+
 GameTable::GameTable(QString aBackName)
 {
     cout << "Construction of GameTable started" << endl;
@@ -91,8 +107,9 @@ inline void GameTable::createPushbutton()
 
 inline void GameTable::createTriangular()
 {
+    const auto playable = block7::playableCards(playedCards());
     for(unsigned i = 0; i < P1CardsF.size(); ++ i)
-        if(isAllowed(P1CardsF[i]))
+        if (playable & block7::cardBit(P1CardsF[i].getNum()))
         {
             QLabel *lb_temp = new QLabel(this);
             QPixmap *pm_temp = new QPixmap(":/picture/arrow.png");
@@ -145,12 +162,7 @@ inline void GameTable::createMainInterface()
         temp->setPixmap(QPixmap::fromImage(*mpvP1[i]));
         temp->setCard(P1CardsF[i].getSuit(), P1CardsF[i].getFace());
         temp->setGeometry(QRect(619 - P1CardsF.size() * 20 + 40 * i, 510, 83, 126));
-        if(P3CardsF.size() == 18)
-            connect(temp, SIGNAL(clicked(int, int)),
-                     this, SLOT(First_findclicked(int, int)));
-        else
-            connect(temp, SIGNAL(clicked(int, int)),
-                    this, SLOT(findclicked(int,int)));
+        connect(temp, &Card::clicked, this, &GameTable::findclicked);
         lbvP1.push_back(temp);
     }
 
@@ -239,73 +251,40 @@ inline void GameTable::createMainInterface()
     cout << "Function of CMI ended" << endl;
 }
 
-void GameTable::findclicked(int aSuit, int aFace)
+void GameTable::findclicked(int suit, int face)
 {
-    if(AllowToPlay())
-    {
-        if(PlayACard(aSuit, aFace))
-        {
-            HighLight(aSuit, aFace);
-            emit playCard();
-        }
-    }
-    else
-    {
-        if(FoldACard(aSuit, aFace))
-        {
-            HighLight(aSuit, aFace);
-            emit playCard();
-        }
-    }
+    const auto card = std::find_if(P1CardsF.begin(), P1CardsF.end(), [suit, face](const auto &held) {
+        return held.getSuit() == suit && held.getFace() == face;
+    });
+    if (card != P1CardsF.end() && applyMove(card->getNum()))
+        emit playCard();
 }
 
-void GameTable::First_findclicked(int aSuit, int aFace)
+bool GameTable::applyMove(int cardId)
 {
-    if(aSuit == 0 && aFace == 6)
-        if(PlayACard(0, 6))
-        {
-            HighLight(aSuit, aFace);
-            emit playCard();
-        }
-}
+    const auto card = std::find_if(P1CardsF.begin(), P1CardsF.end(), [cardId](const auto &held) {
+        return held.getNum() == cardId;
+    });
+    if (card == P1CardsF.end())
+        return false;
 
-bool GameTable::PlayACard(int aSuit, int aFace)
-{
-    if(isAllowed(CardForCopy(aSuit, aFace)))
-    {
-        if(delCard(aSuit, aFace, P1CardsF))
-        {
-            switch(aSuit)
-            {
-            case 0 : addCard(aSuit, aFace, PlayedCardS);
-                collCard(PlayedCardS);
-                break;
-            case 1 : addCard(aSuit, aFace, PlayedCardH);
-                collCard(PlayedCardH);
-                break;
-            case 2 : addCard(aSuit, aFace, PlayedCardC);
-                collCard(PlayedCardC);
-                break;
-            case 3 : addCard(aSuit, aFace, PlayedCardD);
-                collCard(PlayedCardD);
-                break;
-            default : addCard(aSuit, aFace, P1FoldedCard);
-            }
-        }
-        return true;
-    }
-    return false;
-}
+    const auto plays = cardsIn(P1CardsF) & block7::playableCards(playedCards());
+    if (plays && !(plays & block7::cardBit(cardId)))
+        return false;
 
-bool GameTable::FoldACard(int aSuit, int aFace)
-{
-    if(delCard(aSuit, aFace, P1CardsF))
-    {
-        addCard(aSuit, aFace, P1FoldedCard);
+    const CardForCopy moved = *card;
+    P1CardsF.erase(card);
+    if (plays) {
+        vector<CardForCopy> *suits[] = {&PlayedCardS, &PlayedCardH, &PlayedCardC, &PlayedCardD};
+        auto &suit = *suits[moved.getSuit()];
+        suit.push_back(moved);
+        collCard(suit);
+    } else {
+        P1FoldedCard.push_back(moved);
         collCard(P1FoldedCard);
-        return true;
     }
-    return false;
+    HighLight(moved.getSuit(), moved.getFace());
+    return true;
 }
 
 void GameTable::ExchangeCard()
@@ -321,153 +300,16 @@ void GameTable::ExchangeCard()
     swap(P3FoldedCard, temp);
 }
 
-bool GameTable::isAllowed(CardForCopy toPlay)
+block7::CardSet GameTable::playedCards() const
 {
-    vector<CardForCopy> AllowedCard;
-
-    int aFace;
-    int aSuit;
-
-    if(!PlayedCardS.empty())
-    {
-        aFace = PlayedCardS.begin()->getFace();
-        aSuit = PlayedCardS.begin()->getSuit();
-        if(aFace != 0)
-            AllowedCard.push_back(CardForCopy(aSuit, aFace - 1));
-
-        aFace = (PlayedCardS.end() - 1)->getFace();
-        aSuit = (PlayedCardS.end() - 1)->getSuit();
-        if(aFace != 12)
-            AllowedCard.push_back(CardForCopy(aSuit, aFace + 1));
-    }
-
-    if(!PlayedCardH.empty())
-    {
-        aFace = PlayedCardH.begin()->getFace();
-        aSuit = PlayedCardH.begin()->getSuit();
-        if(aFace != 0)
-            AllowedCard.push_back(CardForCopy(aSuit, aFace - 1));
-
-        aFace = (PlayedCardH.end() - 1)->getFace();
-        aSuit = (PlayedCardH.end() - 1)->getSuit();
-        if(aFace != 12)
-            AllowedCard.push_back(CardForCopy(aSuit, aFace + 1));
-    }
-
-    if(!PlayedCardC.empty())
-    {
-        aFace = PlayedCardC.begin()->getFace();
-        aSuit = PlayedCardC.begin()->getSuit();
-        if(aFace != 0)
-            AllowedCard.push_back(CardForCopy(aSuit, aFace - 1));
-
-        aFace = (PlayedCardC.end() - 1)->getFace();
-        aSuit = (PlayedCardC.end() - 1)->getSuit();
-        if(aFace != 12)
-            AllowedCard.push_back(CardForCopy(aSuit, aFace + 1));
-    }
-
-    if(!PlayedCardD.empty())
-    {
-        aFace = PlayedCardD.begin()->getFace();
-        aSuit = PlayedCardD.begin()->getSuit();
-        if(aFace != 0)
-            AllowedCard.push_back(CardForCopy(aSuit, aFace - 1));
-
-        aFace = (PlayedCardD.end() - 1)->getFace();
-        aSuit = (PlayedCardD.end() - 1)->getSuit();
-        if(aFace != 12)
-            AllowedCard.push_back(CardForCopy(aSuit, aFace + 1));
-
-    }
-
-    AllowedCard.push_back(CardForCopy(0, 6));
-    AllowedCard.push_back(CardForCopy(1, 6));
-    AllowedCard.push_back(CardForCopy(2, 6));
-    AllowedCard.push_back(CardForCopy(3, 6));
-    AllowedCard.push_back(CardForCopy(4, 0));
-
-    for(auto iter = AllowedCard.begin(); iter != AllowedCard.end(); ++ iter)
-        if((*iter).getNum() == toPlay.getNum())
-            return true;
-
-    return false;
+    return cardsIn(PlayedCardS) | cardsIn(PlayedCardH) | cardsIn(PlayedCardC) | cardsIn(PlayedCardD);
 }
 
 bool GameTable::AllowToPlay()
 {
-    vector<CardForCopy> AllowedCard;
-
-    int aFace;
-    int aSuit;
-
-    if(!PlayedCardS.empty())
-    {
-        aFace = PlayedCardS.begin()->getFace();
-        aSuit = PlayedCardS.begin()->getSuit();
-        if(aFace != 0)
-            AllowedCard.push_back(CardForCopy(aSuit, aFace - 1));
-
-        aFace = (PlayedCardS.end() - 1)->getFace();
-        aSuit = (PlayedCardS.end() - 1)->getSuit();
-        if(aFace != 12)
-            AllowedCard.push_back(CardForCopy(aSuit, aFace + 1));
-    }
-
-    if(!PlayedCardH.empty())
-    {
-        aFace = PlayedCardH.begin()->getFace();
-        aSuit = PlayedCardH.begin()->getSuit();
-        if(aFace != 0)
-            AllowedCard.push_back(CardForCopy(aSuit, aFace - 1));
-
-        aFace = (PlayedCardH.end() - 1)->getFace();
-        aSuit = (PlayedCardH.end() - 1)->getSuit();
-        if(aFace != 12)
-            AllowedCard.push_back(CardForCopy(aSuit, aFace + 1));
-    }
-
-    if(!PlayedCardC.empty())
-    {
-        aFace = PlayedCardC.begin()->getFace();
-        aSuit = PlayedCardC.begin()->getSuit();
-        if(aFace != 0)
-            AllowedCard.push_back(CardForCopy(aSuit, aFace - 1));
-
-        aFace = (PlayedCardC.end() - 1)->getFace();
-        aSuit = (PlayedCardC.end() - 1)->getSuit();
-        if(aFace != 12)
-            AllowedCard.push_back(CardForCopy(aSuit, aFace + 1));
-    }
-
-    if(!PlayedCardD.empty())
-    {
-        aFace = PlayedCardD.begin()->getFace();
-        aSuit = PlayedCardD.begin()->getSuit();
-        if(aFace != 0)
-            AllowedCard.push_back(CardForCopy(aSuit, aFace - 1));
-
-        aFace = (PlayedCardD.end() - 1)->getFace();
-        aSuit = (PlayedCardD.end() - 1)->getSuit();
-        if(aFace != 12)
-            AllowedCard.push_back(CardForCopy(aSuit, aFace + 1));
-    }
-
-    AllowedCard.push_back(CardForCopy(0, 6));
-    AllowedCard.push_back(CardForCopy(1, 6));
-    AllowedCard.push_back(CardForCopy(2, 6));
-    AllowedCard.push_back(CardForCopy(3, 6));
-
-    for(auto iter1 = P1CardsF.begin(); iter1 != P1CardsF.end(); ++ iter1)
-        for(auto iter2 = AllowedCard.begin(); iter2 != AllowedCard.end(); ++ iter2)
-            if(iter1->getNum() == iter2->getNum())
-            {
-                Info->setText("Please Play a Card..");
-                return true;
-            }
-
-    Info->setText("Please Fold a Card..");
-    return false;
+    const bool canPlay = cardsIn(P1CardsF) & block7::playableCards(playedCards());
+    Info->setText(canPlay ? "Please Play a Card.." : "Please Fold a Card..");
+    return canPlay;
 }
 
 void GameTable::checkFoldedCard()
@@ -507,28 +349,37 @@ void GameTable::checkFoldedCard()
 
 }
 
-void GameTable::AI_GameTable(int Mode)
+void GameTable::AI_GameTable(int mode)
 {
-    Cal cal(P1CardsF, P2CardsF,
-            P3CardsF, PlayedCardS,
-            PlayedCardH, PlayedCardC,
-            PlayedCardD, P1FoldedCard,
-            P2FoldedCard, P3FoldedCard);
-
-    int Best_Num = 0;
-
-    if(AllowToPlay())
-    {
-        cout << "AI_GameTable started" << endl;
-        Best_Num = cal.GetBestNumP(Mode);
-        PlayACard(Best_Num / 13, Best_Num % 13);
-        HighLight(Best_Num / 13, Best_Num % 13);
+    if (P1CardsF.empty())
         return;
-    }else{
-        Best_Num = cal.GetBestNumF(Mode);
-        FoldACard(Best_Num / 13, Best_Num % 13);
-        HighLight(Best_Num / 13, Best_Num % 13);
+
+    const auto played = playedCards();
+    const auto hand = cardsIn(P1CardsF);
+    int move;
+    if (mode == block7::expertMode) {
+        const block7::AiPosition position{
+            played, hand, cardsIn(P1FoldedCard),
+            {static_cast<int>(P2CardsF.size()), static_cast<int>(P3CardsF.size())},
+            {static_cast<int>(P2FoldedCard.size()), static_cast<int>(P3FoldedCard.size())},
+        };
+        static std::mt19937 random(std::random_device{}());
+        move = block7::chooseExpertMove(position, random);
+    } else {
+        Cal cal(P1CardsF, P2CardsF, P3CardsF, PlayedCardS, PlayedCardH,
+                PlayedCardC, PlayedCardD, P1FoldedCard, P2FoldedCard, P3FoldedCard);
+        move = (hand & block7::playableCards(played)) ? cal.GetBestNumP(mode) : cal.GetBestNumF(mode);
+    }
+
+    if (applyMove(move))
         return;
+
+    const auto legal = block7::legalMoves(hand, played);
+    for (const auto &card : P1CardsF) {
+        if (legal & block7::cardBit(card.getNum())) {
+            applyMove(card.getNum());
+            return;
+        }
     }
 }
 

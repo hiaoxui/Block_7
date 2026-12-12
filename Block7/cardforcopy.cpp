@@ -127,39 +127,19 @@ void ShuffleCard(vector<CardForCopy> &P1CardsF, vector<CardForCopy> &P2CardsF,
             jokers[2] += 1;
 }
 
-int CardForCopy::getFace()
+int CardForCopy::getFace() const
 {
     return nFace;
 }
 
-int CardForCopy::getNum()
+int CardForCopy::getNum() const
 {
     return nNum;
 }
 
-int CardForCopy::getSuit()
+int CardForCopy::getSuit() const
 {
     return nSuit;
-}
-
-void addCard(int aSuit, int aFace, vector<CardForCopy>& CardsF)
-{
-    CardForCopy temp(aSuit, aFace);
-    CardsF.push_back(temp);
-}
-
-bool delCard(int aSuit, int aFace, vector<CardForCopy>& CardsF)
-{
-    auto iter = CardsF.begin();
-    for(;iter != CardsF.end(); ++ iter)
-    {
-        if ((*iter).getSuit() == aSuit && (*iter).getFace() == aFace)
-        {
-            CardsF.erase(iter);
-            return 1;
-        }
-    }
-    return 0;
 }
 
 void collCard(vector<CardForCopy> &CardsF)

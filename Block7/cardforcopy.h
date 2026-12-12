@@ -22,9 +22,9 @@ public:
 
     QString ToString() const;
 
-    int getSuit();
-    int getFace();
-    int getNum();
+    int getSuit() const;
+    int getFace() const;
+    int getNum() const;
 
 private:
 
@@ -37,8 +37,6 @@ private:
 void ShuffleCard(vector<CardForCopy>&, vector<CardForCopy>&,
                  vector<CardForCopy>&, vector<int>&);
 
-void addCard(int, int, vector<CardForCopy>&);
-bool delCard(int, int, vector<CardForCopy>&);
 void collCard(vector<CardForCopy> &CardsF);
 
 #endif // CARDFORCOPY

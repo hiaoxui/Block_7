@@ -15,7 +15,7 @@
 #include "card.h"
 #include "base.h"
 #include "cardforcopy.h"
-#include "ai.h"
+#include "expertai.h"
 
 //#define CanView
 
@@ -33,8 +33,6 @@ public:
               vector<CardForCopy>, vector<CardForCopy>, vector<CardForCopy>,
               vector<CardForCopy>, vector<int>, QString aBackName);
     GameTable();
-
-    bool isAllowed(CardForCopy toPlay);
 
     bool AllowToPlay();
 
@@ -96,8 +94,8 @@ private:
     QLabel *LbC_B = 0;
     QLabel *LbD_B = 0;
 
-    bool PlayACard(int, int);
-    bool FoldACard(int, int);
+    block7::CardSet playedCards() const;
+    bool applyMove(int cardId);
 
     inline void createPushbutton();
     inline void createCenterImage(vector<CardForCopy> PlayedCard, int left);
@@ -115,7 +113,6 @@ signals:
 private slots:
 
     void findclicked(int aSuit, int aFace);
-    void First_findclicked(int aSuit, int aFace);
     void checkFoldedCard();
 
 };

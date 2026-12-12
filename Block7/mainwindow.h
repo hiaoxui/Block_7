@@ -72,7 +72,7 @@ private slots:
 
 private:
 
-    int AI_Mode = 2;
+    int AI_Mode = block7::expertMode;
     QString BackName;
 
     QIcon Main_Icon;
@@ -130,7 +130,6 @@ private:
 
     QFrame *Board;
 
-    SettingsDialog *settingsDialog;
 };
 
 #endif // MAINWINDOW_H
