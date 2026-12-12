@@ -15,7 +15,6 @@
 #define Jf 7
 #define Jp 7
 #define Cp 9
-#define F 9
 #define Sf 3
 #define Sp 1.5
 

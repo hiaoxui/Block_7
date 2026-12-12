@@ -58,7 +58,7 @@ GameTable::GameTable()
     this->setAutoFillBackground(true);
     QPixmap bgp_pm(":/picture/cloth.png");
     QPalette bgp_pl = this->palette();
-    bgp_pl.setBrush(QPalette::Background, QBrush(bgp_pm));
+    bgp_pl.setBrush(QPalette::Window, QBrush(bgp_pm));
     this->setPalette(bgp_pl);
 }
 
@@ -112,7 +112,7 @@ inline void GameTable::createMainInterface()
     this->setAutoFillBackground(true);
     QPixmap bgp_pm(":/picture/cloth.png");
     QPalette bgp_pl = this->palette();
-    bgp_pl.setBrush(QPalette::Background, QBrush(bgp_pm));
+    bgp_pl.setBrush(QPalette::Window, QBrush(bgp_pm));
     this->setPalette(bgp_pl);
 
     Info->setGeometry(QRect(580, 500, 200, 10));

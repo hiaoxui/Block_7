@@ -504,6 +504,7 @@ void evaluep1(vector<CardForAI> &q)
 
 void evaluef(vector<CardForAI> &q)
 {
+    constexpr int foldedCardMark = 9;
     int i, j;
     for(i = 0; i < 18; i ++)
     {
@@ -512,7 +513,7 @@ void evaluef(vector<CardForAI> &q)
         {
             if(folded(i,q))
             {
-                q[i].mark=F;
+                q[i].mark = foldedCardMark;
                 continue;
             }
             if(q[i].shape == 4)

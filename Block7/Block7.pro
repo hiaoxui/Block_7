@@ -46,7 +46,7 @@ HEADERS  += \
 FORMS    += \
     settingsdialog.ui
 
-QMAKE_CXXFLAGS += -std=c++0x
+CONFIG += c++17
 
 RESOURCES += \
     card.qrc
